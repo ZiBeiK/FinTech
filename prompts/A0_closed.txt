@@ -1,0 +1,3 @@
+Answer the following financial question from prior knowledge only. No document context is provided.
+Return JSON with answer, abstain, citations, and quotes. Citations may be an empty list. Use a concise answer.
+Question: {question}

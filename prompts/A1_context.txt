@@ -1,0 +1,5 @@
+Answer the following financial question using the supplied document context as reference.
+Return JSON with answer, abstain, citations, and quotes. Use a concise answer.
+Question: {question}
+Document context:
+<context>{context}</context>

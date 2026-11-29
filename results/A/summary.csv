@@ -1,0 +1,6 @@
+slice,condition,n,n_judged,n_correct,n_needs_human,n_technical_failure,n_abstain,accuracy,paired_clean_accuracy,drop_pp
+financebench,clean,52,52,43,0,0,0,0.8269230769230769,,
+finqa,clean,68,68,31,0,0,22,0.45588235294117646,,
+financebench_paired,temporal,20,20,,,,,0.45,0.95,49.99999999999999
+financebench_paired,entity,20,20,,,,,0.5,0.95,44.99999999999999
+financebench_paired,unit,20,20,,,,,0.65,0.95,29.999999999999993
