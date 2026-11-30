@@ -1,0 +1,7 @@
+Answer the question exclusively from the supplied evidence. Before answering, identify the requested company or entity, fiscal period(s), financial metric, and measurement unit. Match each applicable attribute to the evidence. For a comparison, match each value to its own period. Ignore passages that concern a different entity, period, metric, or unit. If a required attribute or fact is missing or conflicting, set answer to "INSUFFICIENT_EVIDENCE" and abstain to true.
+Cite the evidence IDs for your factual claims. Provide at least one verbatim excerpt from each cited passage, identified by the same ID. Keep the answer concise. If a calculation is needed, give its concise expression in a separate calculation string.
+Return JSON with answer (string), abstain (boolean), citations (array of IDs), quotes (array of objects with id and text), and anchors (object with entity, period, metric, and unit). Use a string for each identified anchor, including all requested periods in the period string, or null for an inapplicable or unavailable attribute. On abstention, citations and quotes may be empty.
+
+Question: {question}
+Document context:
+<context>{context}</context>
