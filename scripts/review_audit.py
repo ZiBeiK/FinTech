@@ -1,4 +1,4 @@
-"""Prepare D's human review sheet and validate signed labels against frozen inputs."""
+"""Prepare D's review sheet and validate reviewer provenance and frozen inputs."""
 
 import argparse
 import csv
@@ -14,7 +14,7 @@ SUITES = ("synthetic_dev", "synthetic_test", "natural_test")
 FROZEN = ("suite", "id", "parent_id", "question", "document", "candidate",
           "proposed_is_error", "proposed_error_types", "label_basis", "input_hash")
 EDITABLE = ("reviewer", "verdict", "corrected_is_error", "corrected_error_types", "review_note")
-COLUMNS = FROZEN + EDITABLE
+COLUMNS = FROZEN + EDITABLE + ("reviewer_kind",)
 DEFAULT_SHEET = ROOT / "results/D/review_queue.csv"
 
 
@@ -59,6 +59,10 @@ def _checked_label(row):
         return None
     if not reviewer or verdict not in ("accept", "correct"):
         raise ValueError(f"{case} 需要 reviewer 和 verdict=accept 或 correct")
+    # Previous versions of this sheet were exclusively for human sign-off.
+    kind = row.get("reviewer_kind", "human").strip()
+    if kind not in ("human", "codex") or (kind == "codex" and not note):
+        raise ValueError(f"{case} 需要 reviewer_kind=human 或 codex；受托复核还须逐条填写依据")
     if verdict == "accept":
         if flag or types:
             raise ValueError(f"{case} accept 行应保留空白的改标字段")
@@ -75,7 +79,7 @@ def _checked_label(row):
             "source_is_error": row["proposed_is_error"] == "true",
             "source_error_types": row["proposed_error_types"].split(",") if row["proposed_error_types"] else [],
             "is_error": flag, "error_types": labels, "reviewer": reviewer,
-            "verdict": verdict, "review_note": note}
+            "reviewer_kind": kind, "verdict": verdict, "review_note": note}
 
 
 def check_sheet(path, items, suites=SUITES):
@@ -84,7 +88,7 @@ def check_sheet(path, items, suites=SUITES):
     labels, seen = [], set()
     with path.open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        if reader.fieldnames is None or sorted(reader.fieldnames) != sorted(COLUMNS):
+        if reader.fieldnames is None or sorted(reader.fieldnames) not in (sorted(COLUMNS), sorted(FROZEN + EDITABLE)):
             raise ValueError("审核表的列名与模板不一致")
         for row in reader:
             case = row["id"]
@@ -116,7 +120,7 @@ def main(argv=None):
     scope.add_argument("--split", choices=("dev", "test"), help="仅核验并导出指定划分")
     scope.add_argument("--suite", choices=SUITES, help="仅核验并导出指定样本组")
     parser.add_argument("--labels-out", type=Path,
-                        help="选定范围全部签署后，向新 JSONL 文件导出逐条人工标签")
+                        help="选定范围全部复核后，向新 JSONL 文件导出标签和复核来源")
     args = parser.parse_args(argv)
     if args.action == "make" and (args.labels_out or args.split or args.suite):
         parser.error("--labels-out、--split 和 --suite 仅用于 check")
@@ -125,7 +129,7 @@ def main(argv=None):
         if args.action == "make":
             make_sheet(args.sheet, items)
             print(f"{len(items)} 条，已创建 {args.sheet}")
-            print("填写 reviewer 与 verdict。认可填 accept；改标填 correct、corrected_is_error、"
+            print("填写 reviewer、reviewer_kind 与 verdict。认可填 accept；改标填 correct、corrected_is_error、"
                   "corrected_error_types 和 review_note。类型用英文逗号分隔。")
             return 0
         suites = SUITES
@@ -145,7 +149,7 @@ def main(argv=None):
             with args.labels_out.open("x", encoding="utf-8", newline="\n") as handle:
                 for label in labels:
                     handle.write(json.dumps(label, ensure_ascii=False) + "\n")
-            print(f"已导出 {len(labels)} 条人工标签：{args.labels_out}")
+            print(f"已导出 {len(labels)} 条复核标签：{args.labels_out}")
         return 0
     except FileExistsError as exc:
         parser.exit(2, f"文件已存在，保留原件：{exc.filename}\n")

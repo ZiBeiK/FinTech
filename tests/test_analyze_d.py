@@ -122,9 +122,10 @@ def test_review_changes_reference_without_changing_judges_or_source_inputs():
                     is_error=s["is_error"], error_types=s["error_types"], verdict="accept", reviewer="Reviewer")
                for s in samples]
     reviews[0].update(is_error=False, error_types=[], verdict="correct", review_note="Both cited facts match.")
+    reviews[0]["reviewer_kind"] = "codex"
     tables = analyze_d.summarize(samples, rows, "synthetic", "test", reviews=reviews)
     d2 = next(r for r in tables["summary"] if r["method"] == analyze_d.MULTI and r["scope"] == "paired")
-    assert d2["label_source"] == "reviewed" and d2["n_human_confirmed"] == 5
+    assert d2["label_source"] == "reviewed" and d2["n_human_confirmed"] == 4 and d2["n_codex_reviewed"] == 1
     assert (d2["tp"], d2["fp"], d2["fn"], d2["tn"]) == (0, 1, 1, 1)
     assert samples[0]["is_error"] is rows[0]["is_error"] is True
     with pytest.raises(ValueError, match="Missing"):

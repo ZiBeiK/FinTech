@@ -18,7 +18,7 @@ def save(path, rows):
     with path.open("w", encoding="utf-8-sig", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=review.COLUMNS)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({"reviewer_kind": "human", **row} for row in rows)
 
 
 def test_make_and_check_blank_then_correct(tmp_path, items):
@@ -37,7 +37,7 @@ def test_make_and_check_blank_then_correct(tmp_path, items):
     assert labels == [{"id": "case", "split": "test", "cohort": "natural", "source_is_error": True,
                        "source_error_types": ["unit"], "input_hash": "hash", "error_types": [],
                        "is_error": False, "verdict": "correct", "reviewer": "Test fixture",
-                       "review_note": "Unit inherited from question."}]
+                       "reviewer_kind": "human", "review_note": "Unit inherited from question."}]
     assert items["case"]["proposed_is_error"] == "true"
 
 
@@ -49,6 +49,17 @@ def test_accept_supports_excel_csv_roundtrip(tmp_path, items):
     groups, labels = review.check_sheet(path, items)
     assert groups["natural_test"]["accept"] == 1
     assert labels[0]["is_error"] is True and labels[0]["error_types"] == ["unit"]
+
+
+def test_codex_review_requires_a_reason_and_keeps_delegated_signature(tmp_path, items):
+    path = tmp_path / "sheet.csv"
+    row = {**items["case"], "reviewer": "D成员自行核签", "reviewer_kind": "codex", "verdict": "accept"}
+    save(path, [row])
+    with pytest.raises(ValueError, match="逐条"):
+        review.check_sheet(path, items)
+    save(path, [{**row, "review_note": "The document reports millions and the candidate uses thousands."}])
+    _, labels = review.check_sheet(path, items)
+    assert (labels[0]["reviewer"], labels[0]["reviewer_kind"]) == ("D成员自行核签", "codex")
 
 
 @pytest.mark.parametrize("edits", [

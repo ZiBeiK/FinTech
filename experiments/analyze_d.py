@@ -84,9 +84,12 @@ def apply_reviews(samples, indexed, reviews, cohort, split):
         sid = sample["id"]
         row = by_id[sid]
         labels = row.get("error_types")
+        reviewer_kind = row.get("reviewer_kind", "human")
         if (not isinstance(labels, list) or set(labels) - set(ERROR_TYPES)
                 or len(set(labels)) != len(labels) or bool(labels) is not row.get("is_error")
                 or not str(row.get("reviewer") or "").strip() or row.get("verdict") not in ("accept", "correct")
+                or reviewer_kind not in ("human", "codex")
+                or (reviewer_kind == "codex" and not str(row.get("review_note") or "").strip())
                 or row.get("input_hash") != input_digest(sample)
                 or row.get("source_is_error") is not sample["is_error"]
                 or row.get("source_error_types") != sample["error_types"]
@@ -94,7 +97,9 @@ def apply_reviews(samples, indexed, reviews, cohort, split):
                 or (row["verdict"] == "correct" and not str(row.get("review_note") or "").strip())):
             raise ValueError(f"Inconsistent reviewed label: {sid}")
         truth = {"is_error": row["is_error"], "error_types": labels}
-        reviewed.append({**sample, **truth, "verification": {"human_review": "confirmed"}})
+        reviewed.append({**sample, **truth, "verification": {
+            "reviewer_kind": reviewer_kind, "human_review": "confirmed" if reviewer_kind == "human" else "pending",
+        }})
         for method in METHODS:
             indexed[method][sid] = {**indexed[method][sid], **truth}
     return reviewed
@@ -112,11 +117,12 @@ def summarize(expected, rows, cohort, split, reviews=None):
                   or any(t in s["error_types"] for s in expected))
     base = {"split": split, "cohort": cohort, "label_source": "reviewed" if reviews is not None else "frozen"}
     n_confirmed = sum(s.get("verification", {}).get("human_review") == "confirmed" for s in expected)
+    n_codex = sum(s.get("verification", {}).get("reviewer_kind") == "codex" for s in expected)
     for method in METHODS:
         attempts = list(indexed[method].values())
         quality = dict(n_expected=len(expected), n_available=len(valid[method]),
                        n_technical=len(expected) - len(valid[method]), n_paired=len(paired),
-                       n_human_confirmed=n_confirmed)
+                       n_human_confirmed=n_confirmed, n_codex_reviewed=n_codex)
         costs = {k: sum(r[k] for r in attempts) if all(r.get(k) is not None for r in attempts) else None
                  for k in COST_FIELDS}
         costs["n_missing_token_usage"] = sum(
@@ -197,7 +203,7 @@ def draw_figures(tables, figures):
         else:
             ax.text(.5, .45, "No paired predictions", transform=ax.transAxes, ha="center")
         ax.set_title(f"{cohort.capitalize()} · {pair[0]['n']}/{pair[0]['n_expected']} paired\n"
-                     f"Human-confirmed labels: {pair[0]['n_human_confirmed']}/{pair[0]['n_expected']}",
+                     f"Labels reviewed by Codex: {pair[0]['n_codex_reviewed']} · by people: {pair[0]['n_human_confirmed']}",
                      fontsize=11)
         ax.set_xticks(range(3), ["Precision", "Recall", "F1"])
         ax.set(ylabel="Score", ylim=(0, 1.27), yticks=[0, .25, .5, .75, 1])
@@ -235,7 +241,7 @@ def draw_figures(tables, figures):
     fig.savefig(figures / "D2_error_type_heatmap.png", dpi=300)
 
 
-def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path | None = None):
+def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path | None = None, *, frozen=False):
     cohorts = ("synthetic", "natural") if split == "test" else ("synthetic",)
     if cohort != "all":
         if cohort not in cohorts:
@@ -243,6 +249,9 @@ def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path
         cohorts = (cohort,)
     folder = root / "results" / "D" / split
     tables = defaultdict(list)
+    signed = root / "results/D/reviewed_labels.jsonl"
+    if split == "test" and not frozen and reviewed_labels is None and signed.is_file():
+        reviewed_labels = signed
     reviews = load_jsonl(reviewed_labels) if reviewed_labels is not None else None
     for name in cohorts:
         dataset = data_path(root, split, name)
@@ -288,10 +297,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "test"), default="test")
     parser.add_argument("--cohort", choices=("all", "synthetic", "natural"), default="all")
-    parser.add_argument("--reviewed-labels", type=Path,
-                        help="Use signed labels exported by scripts.review_audit check without new model calls")
+    labels = parser.add_mutually_exclusive_group()
+    labels.add_argument("--reviewed-labels", type=Path,
+                        help="Use this review export. Test runs default to results/D/reviewed_labels.jsonl when present.")
+    labels.add_argument("--frozen-labels", action="store_true", help="Reproduce scores before adjudication")
     args = parser.parse_args()
     try:
-        print(analyze(args.split, args.cohort, reviewed_labels=args.reviewed_labels))
+        print(analyze(args.split, args.cohort, reviewed_labels=args.reviewed_labels, frozen=args.frozen_labels))
     except ValueError as exc:
         parser.exit(1, f"{exc}\n")

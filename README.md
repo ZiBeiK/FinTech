@@ -653,7 +653,7 @@ python -m experiments.exp_d --split test
 
 ### D 的实验结果与交接
 
-参见[成员 D 实验报告](results/D/D_实验总结.md)、[配对指标](results/D/test/summary.csv)和[五种路由测试样例](results/D/mock_audits.jsonl)。成员 E 可直接调用 `modules.audit.detect_hallucination(sample, answer)` 取得五项检查、证据充分性、风险分数和本次审核的调用日志。
+参见[成员 D 实验报告](results/D/D_实验总结.md)、[配对指标](results/D/test/summary.csv)和[五种路由测试样例](results/D/mock_audits.jsonl)。[逐条复核表](results/D/review_queue.csv)记录了 140 条答案的受托复核意见。正式分析默认采用导出的复核标签。成员 E 可直接调用 `modules.audit.detect_hallucination(sample, answer)` 取得五项检查、证据充分性、风险分数和本次审核的调用日志。
 
 在项目根目录运行以下命令可核对数据、复用已保存的预测并重新生成图表。新环境首次运行审核需要在 `.env` 中设置 `DEEPSEEK_API_KEY`。
 
