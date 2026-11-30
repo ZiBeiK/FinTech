@@ -1,0 +1,9 @@
+split,cohort,label_source,method,scope,n,tn,fp,fn,tp
+test,synthetic,frozen,D0_general,paired,100,38,12,11,39
+test,synthetic,frozen,D0_general,available,100,38,12,11,39
+test,synthetic,frozen,D2_multi,paired,100,37,13,5,45
+test,synthetic,frozen,D2_multi,available,100,37,13,5,45
+test,natural,frozen,D0_general,paired,30,16,1,10,3
+test,natural,frozen,D0_general,available,30,16,1,10,3
+test,natural,frozen,D2_multi,paired,30,15,2,6,7
+test,natural,frozen,D2_multi,available,30,15,2,6,7

@@ -651,6 +651,19 @@ python -m experiments.exp_d --split test
 - `figures/D1_detection_f1.png`、`D2_error_type_heatmap.png`。
 - 报告同模型自我审核的相关性偏差和合成测试的局限，不能把风险分数称为真实错误概率。
 
+### D 的实验结果与交接
+
+参见[成员 D 实验报告](results/D/D_实验总结.md)、[配对指标](results/D/test/summary.csv)和[五种路由测试样例](results/D/mock_audits.jsonl)。成员 E 可直接调用 `modules.audit.detect_hallucination(sample, answer)` 取得五项检查、证据充分性、风险分数和本次审核的调用日志。
+
+在项目根目录运行以下命令可核对数据、复用已保存的预测并重新生成图表。新环境首次运行审核需要在 `.env` 中设置 `DEEPSEEK_API_KEY`。
+
+```bash
+python -m scripts.build_audit_data --check
+python -m experiments.exp_d --split dev --limit 10
+python -m experiments.exp_d --split test
+python -m experiments.analyze_d --split test
+```
+
 ## 12. 成员 E：错误类型感知路由与系统集成
 
 **目标：** 在相同初始答案下，比较直接输出、统一纠错和按需纠错的正确性、覆盖率、推理成本。
