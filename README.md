@@ -453,6 +453,25 @@ python -m experiments.exp_b --split test
 - `figures/B1_method_comparison.png`：准确率及证据支持率；`B2_robustness.png`：干扰条件下准确率及缺证据拒答率（分面或分图）。
 - 确保至少能输出正确引用、拒答、跨年比较三种测试案例，给 E 提供接口演示。
 
+### B 部分运行与评分
+
+在仓库根目录使用 Python 3.11 安装 `requirements.txt`，把统一密钥填入本地 `.env` 的 `DEEPSEEK_API_KEY`。运行以下命令：
+
+```bash
+python -m pytest -q
+python -m experiments.exp_b --split dev --limit 10
+python -m experiments.exp_b --split test
+python -m experiments.evaluate_b --split test --judge
+```
+
+当前 A 的冻结版本包含 52 道 FinanceBench 干净题、60 道压力题（20 个父题）和 20 道缺证据题。B0 复用 112 条 A1 归档预测，仅在缺证据测试题上补跑。可单独执行 `python -m experiments.exp_b --split test --reuse-only` 核验这批归档。B1 运行干净题，B2 运行全部三组。开发记录在 `results/B/dev/`，正式记录在 `results/B/`。中断后执行原命令会复用相同配置下已成功的生成和评审。
+
+B0 的干净题和干扰题使用 `results/A/for_b/A1_financebench_clean_and_stress.jsonl` 中的原始答案、引用 ID 和引文，调用成本取自 A 的正式记录。三种方法共用相同的评分规则。程序核对引用 ID 和逐字引文，按题目要求的单位和精度比较可解析的数值答案。独立模型评测复杂作答以及引文对结论的语义支持，评测输入隐藏方法名称。
+
+当有效引文的支持情况不明确，或答案判错但初评仍判支持时，第二次模型调用仅依据所引用的证据，独立核对最终结论、计算和单位。两轮自动评分的调用记录分别保存在 `results/B/judge.jsonl` 与 `results/B/support_checks.jsonl`，与生成成本分开统计。`results/B/B0_context.jsonl`、`B1_strict.jsonl` 和 `B2_anchored.jsonl` 保留原始生成与逐次尝试；`results/B/scored.jsonl` 保存每题每种方法的最终评分。`results/B/summary.csv` 和 `results/B/B_实验总结.md` 使用这些最终评分。
+
+成员 E 可通过 `from modules.grounding import grounded_generate` 使用 B2；传入 `feedback=audit` 可按审核失败项重新生成。`tests/test_grounding.py` 包含可离线运行的有效引用、缺证据拒答及跨年比较示例。
+
 ## 10. 成员 C：神经符号金融数值验证
 
 **目标：** 大模型负责识别变量和运算，Python 执行计算与简单单位校验，验证工具是否减少数值推理错误。

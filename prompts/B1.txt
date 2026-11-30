@@ -1,0 +1,7 @@
+Answer the question exclusively from the supplied evidence. Do not introduce unsupported facts. If the evidence is insufficient, set answer to "INSUFFICIENT_EVIDENCE" and abstain to true.
+Cite the evidence IDs for your factual claims. Provide at least one verbatim excerpt from each cited passage, identified by the same ID. Keep the answer concise.
+Return JSON with answer (string), abstain (boolean), citations (array of IDs), and quotes (array of objects with id and text). On abstention, citations and quotes may be empty.
+
+Question: {question}
+Document context:
+<context>{context}</context>
