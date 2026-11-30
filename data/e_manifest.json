@@ -1,0 +1,89 @@
+{
+  "source": "data/manifest.json",
+  "seed": 42,
+  "sampling": "For each group, sample sorted source IDs with a fresh Random(seed); preserve draw order.",
+  "dev": {
+    "financebench_dev": [
+      "financebench_id_00206",
+      "financebench_id_00005",
+      "financebench_id_00299",
+      "financebench_id_00288",
+      "financebench_id_00476",
+      "financebench_id_00080",
+      "financebench_id_00394",
+      "financebench_id_00070",
+      "financebench_id_00382",
+      "financebench_id_00494"
+    ],
+    "finqa_dev": [
+      "ETR/2002/page_86.pdf-4",
+      "AES/2017/page_175.pdf-1",
+      "ILMN/2007/page_78.pdf-3",
+      "HII/2017/page_47.pdf-2",
+      "PM/2015/page_127.pdf-2",
+      "CAT/2017/page_85.pdf-1",
+      "LKQ/2016/page_26.pdf-2",
+      "APD/2019/page_31.pdf-2",
+      "IP/2007/page_31.pdf-1",
+      "PNC/2013/page_112.pdf-1"
+    ]
+  },
+  "test": {
+    "financebench_test": [
+      "financebench_id_06741",
+      "financebench_id_03069",
+      "financebench_id_01319",
+      "financebench_id_10130",
+      "financebench_id_03882",
+      "financebench_id_03849",
+      "financebench_id_03838",
+      "financebench_id_03282",
+      "financebench_id_03031",
+      "financebench_id_04980",
+      "financebench_id_03029",
+      "financebench_id_06247",
+      "financebench_id_04481",
+      "financebench_id_02608",
+      "financebench_id_10285",
+      "financebench_id_07507",
+      "financebench_id_03718",
+      "financebench_id_08286",
+      "financebench_id_04784",
+      "financebench_id_10499"
+    ],
+    "finqa_test": [
+      "AOS/2010/page_18.pdf-2",
+      "ABMD/2012/page_79.pdf-1",
+      "FIS/2016/page_45.pdf-4",
+      "ETR/2004/page_212.pdf-3",
+      "DRE/2002/page_15.pdf-1",
+      "AMT/2012/page_118.pdf-4",
+      "JPM/2008/page_87.pdf-2",
+      "AMT/2003/page_27.pdf-1",
+      "ILMN/2008/page_86.pdf-2",
+      "RSG/2016/page_145.pdf-1",
+      "MSI/2012/page_87.pdf-2",
+      "ETR/2011/page_301.pdf-2",
+      "ADI/2019/page_29.pdf-1",
+      "GS/2013/page_126.pdf-1",
+      "DISCA/2011/page_49.pdf-3",
+      "ABMD/2008/page_86.pdf-1",
+      "ABMD/2007/page_78.pdf-2",
+      "MO/2014/page_62.pdf-2",
+      "AON/2015/page_96.pdf-4",
+      "ZBH/2015/page_57.pdf-3"
+    ],
+    "missing_test": [
+      "financebench_id_03718__missing",
+      "financebench_id_00283__missing",
+      "financebench_id_04700__missing",
+      "financebench_id_04481__missing",
+      "financebench_id_10136__missing",
+      "financebench_id_03620__missing",
+      "financebench_id_05915__missing",
+      "financebench_id_02608__missing",
+      "financebench_id_05718__missing",
+      "financebench_id_10285__missing"
+    ]
+  }
+}
