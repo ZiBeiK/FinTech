@@ -4,7 +4,7 @@ from shutil import copyfile
 
 import pytest
 
-from common.io_utils import ROOT, append_jsonl
+from common.io_utils import ROOT, append_jsonl, load_jsonl
 from experiments import analyze_d
 from modules.audit import DIMENSIONS, predict_error, risk_score
 
@@ -14,7 +14,8 @@ def data(cohort="synthetic"):
     examples = []
     rows = []
     for i, types in enumerate(gold_types):
-        sample = {"id": str(i), "split": "test", "parent_id": f"parent{i}", "question": "What was profit?",
+        sample = {"id": str(i) if cohort == "synthetic" else f"natural_{i}",
+                  "split": "test", "parent_id": f"parent{i}", "question": "What was profit?",
                   "context": "[e0] Profit was 1.", "evidence": [{"id": "e0", "text": "Profit was 1."}],
                   "question_type": "numerical",
                   "is_error": bool(types), "error_types": types, "candidate": {"abstain": False}}
@@ -106,6 +107,7 @@ def test_finish_both_cohorts_before_publishing_required_figures(tmp_path):
             with pytest.raises(ValueError, match="Missing"):
                 analyze_d.analyze(root=tmp_path)
             assert not (tmp_path / "figures").exists()
+            assert not (tmp_path / "results/D/D2_multi.jsonl").exists()
     summary = analyze_d.analyze(root=tmp_path)
     with summary.open() as f:
         records = list(csv.DictReader(f))
@@ -113,6 +115,23 @@ def test_finish_both_cohorts_before_publishing_required_figures(tmp_path):
     assert len(records) == 8
     for path in ("D1_detection_f1.png", "D2_error_type_heatmap.png"):
         assert (tmp_path / "figures" / path).read_bytes().startswith(b"\x89PNG")
+    delivery = tmp_path / "results/D"
+    assert summary.read_bytes() == (delivery / "summary.csv").read_bytes()
+    for method in analyze_d.METHODS:
+        exported = load_jsonl(delivery / f"{method}.jsonl")
+        assert len(exported) == len({r["id"] for r in exported}) == 10
+        assert {r["method"] for r in exported} == {method}
+        for r in exported:
+            source = next(raw for raw in load_jsonl(tmp_path / r["raw_results_file"])
+                          if raw["id"] == r["id"] and raw["method"] == method)
+            assert r["reference_is_error"] == source["is_error"]
+            assert r["predicted_error"] is source["audit"].get("is_error")
+            if r["status"] != "ok":
+                assert r["correct"] is None and not r["paired_valid"]
+    before = (delivery / "D2_multi.jsonl").read_bytes()
+    assert analyze_d.analyze(root=tmp_path, frozen=True) == delivery / "test/frozen/summary.csv"
+    analyze_d.analyze(cohort="natural", root=tmp_path)
+    assert before == (delivery / "D2_multi.jsonl").read_bytes()
 
 
 def test_review_changes_reference_without_changing_judges_or_source_inputs():
@@ -127,6 +146,9 @@ def test_review_changes_reference_without_changing_judges_or_source_inputs():
     d2 = next(r for r in tables["summary"] if r["method"] == analyze_d.MULTI and r["scope"] == "paired")
     assert d2["label_source"] == "reviewed" and d2["n_human_confirmed"] == 4 and d2["n_codex_reviewed"] == 1
     assert (d2["tp"], d2["fp"], d2["fn"], d2["tn"]) == (0, 1, 1, 1)
+    corrected = next(r for r in tables["method_rows"] if r["id"] == "0" and r["method"] == analyze_d.MULTI)
+    assert corrected["frozen_is_error"] and not corrected["reference_is_error"] and corrected["predicted_error"]
+    assert corrected["frozen_error_types"] == ["entity", "evidence"] and corrected["reference_error_types"] == []
     assert samples[0]["is_error"] is rows[0]["is_error"] is True
     with pytest.raises(ValueError, match="Missing"):
         analyze_d.summarize(samples, rows, "synthetic", "test", reviews=reviews[1:])

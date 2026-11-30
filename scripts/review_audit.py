@@ -117,26 +117,27 @@ def main(argv=None):
                         help="make 创建空白审核表；check 核验已填写的表")
     parser.add_argument("--sheet", type=Path, default=DEFAULT_SHEET)
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--split", choices=("dev", "test"), help="仅核验并导出指定划分")
-    scope.add_argument("--suite", choices=SUITES, help="仅核验并导出指定样本组")
+    scope.add_argument("--split", choices=("dev", "test"), help="选择开发集或测试集")
+    scope.add_argument("--suite", choices=SUITES, help="选择一个样本组")
     parser.add_argument("--labels-out", type=Path,
                         help="选定范围全部复核后，向新 JSONL 文件导出标签和复核来源")
     args = parser.parse_args(argv)
-    if args.action == "make" and (args.labels_out or args.split or args.suite):
-        parser.error("--labels-out、--split 和 --suite 仅用于 check")
+    if args.action == "make" and args.labels_out:
+        parser.error("--labels-out 仅用于 check")
     try:
         items = review_items()
-        if args.action == "make":
-            make_sheet(args.sheet, items)
-            print(f"{len(items)} 条，已创建 {args.sheet}")
-            print("填写 reviewer、reviewer_kind 与 verdict。认可填 accept；改标填 correct、corrected_is_error、"
-                  "corrected_error_types 和 review_note。类型用英文逗号分隔。")
-            return 0
         suites = SUITES
         if args.suite:
             suites = (args.suite,)
         elif args.split:
             suites = [suite for suite in SUITES if suite.endswith("_" + args.split)]
+        if args.action == "make":
+            selected = {case: item for case, item in items.items() if item["suite"] in suites}
+            make_sheet(args.sheet, selected)
+            print(f"{len(selected)} 条，已创建 {args.sheet}")
+            print("填写 reviewer、reviewer_kind 与 verdict。认可填 accept；改标填 correct、corrected_is_error、"
+                  "corrected_error_types 和 review_note。类型用英文逗号分隔。")
+            return 0
         counts, labels = check_sheet(args.sheet, items, suites)
         for suite, group in counts.items():
             print(f"{suite}: accept={group['accept']}, correct={group['correct']}, pending={group['pending']}")

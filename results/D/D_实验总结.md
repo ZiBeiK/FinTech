@@ -39,3 +39,23 @@ python -m experiments.analyze_d --split test --reviewed-labels results/D/reviewe
 ```
 
 成员 E 调用 `detect_hallucination(sample, answer)` 后先检查 `status`，再按证据充分性和各维状态路由；单独的 unknown 也需要处理。返回的 `calls` 只包含本次审核，以便合并上下游成本。五类联调样例覆盖全部通过、数值失败、期间失败、证据不足和无法判定。[审核接口](../../modules/audit.py) · [联调样例](mock_audits.jsonl)
+
+### 按 README 验收
+
+| 条款 | 状态 | 核验依据 |
+|---|---|---|
+| D-1 合成审核集 | 数据与构造通过，真人核验待完成 | dev 5 个父题、10 条答案，test 50 个父题、100 条答案，父题无交叉。冻结时正误各 50 条，复核后为 49 对、51 错。 |
+| D-2 审核器 | 通过 | D0 与 D2 使用相同的公开输入。D2 由 Python 汇总五维风险，区分未知、不适用、合理拒答和技术故障。D1 为选做。 |
+| D-3 配对评测与评分消融 | 实验通过，30 条自然作答的真人核验待完成 | 100 条合成、30 条自然作答均有两种方法的真实预测。逐类召回、多标签共现和删除各维后的预测与风险可离线重算。 |
+| D-3 成员 E 接口 | 通过 | 通过 B2→D2、D2→B2 反馈、C2→D2 复审、上游故障短路和调用日志归属测试。五种 mock 可供 E 离线测试路由。 |
+| D-4 与第 7 节产物 | 通过 | [D0](D0_general.jsonl) 与 [D2](D2_multi.jsonl) 各 130 条正式记录，[汇总表](summary.csv)与两图、混淆矩阵和消融表均可复现。 |
+
+**真实接口联调。** 在 FinQA 开发题中，给定应收款 8,600 万美元、逾期款 5,300 万美元，B2 拒答。D2 标出证据充足且拒答有误。把审核结果传回 B2 后，它仍拒答，复审维持原判。对同一初答单独测试 C2 分支，C2 算出 (86−53)/86 ≈ 38.37%，D2 五项均通过。另一道开发题移除了全部证据，D2 判定 B2 的拒答合理。该联调用固定分支验证接口，尚未运行成员 E 的自适应控制器。两题均独立于上表的正式统计。[逐阶段记录](dev/handoff_smoke.jsonl) · [可运行的跨模块测试](../../tests/test_d_handoff.py)
+
+**课程要求的真人核验。** 合成和自然样本目前都有 Codex 的逐条意见。第 7 节及 D-1、D-3 指定的人工核验仍须组员亲自完成。以下命令可生成一份仅含 130 条正式候选的独立空白表。若由不同组员分工，将 `--split test` 换成 `--suite natural_test` 或 `--suite synthetic_test` 即可分别领取 30 或 100 条。由实际复核人填写姓名、`reviewer_kind=human` 和判定，特别关注两条 AES 口径争议。整份复核完成后可导出为新的标签文件，复用原始预测重算。
+
+```bash
+python -m scripts.review_audit make --split test --sheet results/D/human_test.csv
+python -m scripts.review_audit check --split test --sheet results/D/human_test.csv --labels-out results/D/human_test_labels.jsonl
+python -m experiments.analyze_d --split test --reviewed-labels results/D/human_test_labels.jsonl
+```

@@ -6,9 +6,10 @@ import csv
 from collections import Counter, defaultdict
 from math import isclose
 from pathlib import Path
+from shutil import copyfile
 
 from common.io_utils import ROOT, load_jsonl
-from experiments.exp_d import data_path, input_digest, version
+from experiments.exp_d import data_path, input_digest, replace_results, version
 from modules.audit import DIMENSIONS, ERROR_TYPES, predict_error, risk_score
 
 GENERAL, MULTI = METHODS = ("D0_general", "D2_multi")
@@ -107,6 +108,7 @@ def apply_reviews(samples, indexed, reviews, cohort, split):
 
 def summarize(expected, rows, cohort, split, reviews=None):
     indexed = index_results(expected, rows, cohort, split)
+    frozen = {s["id"]: s for s in expected}
     if reviews is not None:
         expected = apply_reviews(expected, indexed, reviews, cohort, split)
     tables = defaultdict(list)
@@ -120,6 +122,22 @@ def summarize(expected, rows, cohort, split, reviews=None):
     n_codex = sum(s.get("verification", {}).get("reviewer_kind") == "codex" for s in expected)
     for method in METHODS:
         attempts = list(indexed[method].values())
+        for r in attempts:
+            sid = r["id"]
+            prediction = r["audit"]["is_error"] if r["status"] == "ok" else None
+            entry = {
+                **base, "method": method, "id": sid, "parent_id": r["parent_id"],
+                "dataset": r.get("dataset", "financebench"), "status": r["status"],
+                "reference_is_error": r["is_error"], "reference_error_types": r["error_types"],
+                "predicted_error": prediction, "correct": None if prediction is None else prediction == r["is_error"],
+                "paired_valid": sid in paired, "candidate_abstain": r["candidate"]["abstain"],
+                "risk": r["audit"].get("risk"),
+                **{k: r.get(k) for k in ("model", "prompt_version", "config_hash", "input_hash", *COST_FIELDS)},
+                "raw_results_file": f"results/D/{split}/{cohort}.jsonl",
+            }
+            if frozen[sid]["is_error"] != r["is_error"] or frozen[sid]["error_types"] != r["error_types"]:
+                entry.update(frozen_is_error=frozen[sid]["is_error"], frozen_error_types=frozen[sid]["error_types"])
+            tables["method_rows"].append(entry)
         quality = dict(n_expected=len(expected), n_available=len(valid[method]),
                        n_technical=len(expected) - len(valid[method]), n_paired=len(paired),
                        n_human_confirmed=n_confirmed, n_codex_reviewed=n_codex)
@@ -249,6 +267,7 @@ def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path
         cohorts = (cohort,)
     folder = root / "results" / "D" / split
     tables = defaultdict(list)
+    seen_ids = set()
     signed = root / "results/D/reviewed_labels.jsonl"
     if split == "test" and not frozen and reviewed_labels is None and signed.is_file():
         reviewed_labels = signed
@@ -260,6 +279,9 @@ def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path
             raise ValueError(f"Missing frozen dataset or judge results for {name} / {split}: {dataset}, {inputs}")
         samples, predictions = load_jsonl(dataset), load_jsonl(inputs)
         hashes = {s["id"]: input_digest(s) for s in samples}
+        if seen_ids.intersection(hashes):
+            raise ValueError(f"Duplicate candidate IDs across cohorts: {name} / {split}")
+        seen_ids.update(hashes)
         versions = {m: version(root, m) for m in METHODS}
         for r in predictions:
             if (r.get("config_hash") != versions.get(r["method"]) or r.get("input_hash") != hashes.get(r["id"])
@@ -272,6 +294,9 @@ def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path
     if cohort != "all":
         folder = folder / cohort
         figures = figures / f"D_{cohort}"
+    if frozen:
+        folder = folder / "frozen"
+        figures = figures / "D_frozen"
     folder.mkdir(parents=True, exist_ok=True)
     # A header-only risk table represents a completed run with zero usable D2 outputs.
     empty_headers = {
@@ -290,6 +315,11 @@ def analyze(split="test", cohort="all", root: Path = ROOT, reviewed_labels: Path
             writer.writeheader()
             writer.writerows(values)
     draw_figures(tables, figures)
+    if split == "test" and cohort == "all" and not frozen:
+        delivery = root / "results/D"
+        for method in METHODS:
+            replace_results(delivery / f"{method}.jsonl", (r for r in tables["method_rows"] if r["method"] == method))
+        copyfile(folder / "summary.csv", delivery / "summary.csv")
     return folder / "summary.csv"
 
 

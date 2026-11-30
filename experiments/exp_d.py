@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import perf_counter
 
-from common.io_utils import ROOT, load_jsonl, public_sample
+from common.io_utils import ROOT, append_jsonl, load_jsonl, public_sample
 from modules.audit import ERROR_TYPES, PROMPTS, detect_hallucination
 
 METHODS = tuple(PROMPTS)
@@ -67,6 +67,19 @@ def replace_results(path, rows):
     Path(temp.name).replace(path)
 
 
+def read_attempts(journal):
+    """An appended line is committed once its terminating newline is present."""
+    with journal.open("rb+") as stream:
+        for line in stream:
+            if not line.endswith(b"\n"):
+                # The runner lock excludes concurrent appenders. Discard only
+                # the unfinished tail of an interrupted write before retrying.
+                stream.seek(-len(line), 1)
+                stream.truncate()
+                break
+            yield json.loads(line)
+
+
 def run_cohort(root, split, cohort, methods, limit, resume, judge):
     path = data_path(root, split, cohort)
     candidates = cohort_rows(path, split)
@@ -76,23 +89,40 @@ def run_cohort(root, split, cohort, methods, limit, resume, judge):
     inputs = {r["id"]: input_digest(r) for r in candidates}
     config = json.loads((root / "config.json").read_text(encoding="utf-8"))
     output = root / "results/D" / split / f"{cohort}.jsonl"
-    records = {}
-    for row in load_jsonl(output):
-        key = row["id"], row["method"]
-        if (key in records or key[0] not in source or key[1] not in METHODS
-                or row["split"] != split or row["cohort"] != cohort
-                or row["config_hash"] != versions[key[1]] or row["input_hash"] != inputs[key[0]]):
-            raise ValueError(f"Duplicate, stale, or mismatched results in {output}. Preserve this run before starting a new version.")
-        case = source[key[0]]
-        if any(row[k] != case[k] for k in ("is_error", "error_types")):
-            raise ValueError(f"Frozen labels changed for {key[0]}; use reviewed labels in the analysis step.")
-        records[key] = row
+    journal = output.with_suffix(".attempts.jsonl")
+    snapshot = load_jsonl(output)
+    has_journal = journal.exists()
+    if not has_journal and len({(r["id"], r["method"]) for r in snapshot}) != len(snapshot):
+        raise ValueError(f"Duplicate candidate/method in legacy snapshot: {output}")
+    active = {}
+    history = read_attempts(journal) if has_journal else snapshot
+    for row in history:
+        sid, method = row["id"], row["method"]
+        key = sid, method
+        if method not in versions or row["split"] != split or row["cohort"] != cohort:
+            raise ValueError(f"Mismatched result in {output}: {key}")
+        if row["config_hash"] != versions[method]:
+            continue
+        if sid not in source or row["input_hash"] != inputs[sid]:
+            raise ValueError(f"Unknown or stale input for {key} in {output}")
+        if any(row[k] != source[sid][k] for k in ("is_error", "error_types")):
+            raise ValueError(f"Frozen labels changed for {sid}; use reviewed labels in the analysis step.")
+        active[key] = row
+
+    # The analyzer expects one final row for each candidate/method in the
+    # current configuration. Older versions and superseded attempts stay in
+    # the journal. A journaled result can rebuild a snapshot after a crash.
+    if list(active.values()) != snapshot:
+        if not has_journal:
+            replace_results(journal, snapshot)
+            has_journal = True
+        replace_results(output, active.values())
     consecutive_errors = 0
     client_ready = False
     for row in candidates[:limit]:
         for method in methods:
             key = row["id"], method
-            prior = records.get(key)
+            prior = active.get(key)
             if resume and prior and prior["status"] == "ok":
                 continue
             if judge is detect_hallucination and not client_ready:
@@ -108,7 +138,7 @@ def run_cohort(root, split, cohort, methods, limit, resume, judge):
                 "attempt_elapsed_s": prior["attempt_elapsed_s"], "recorded_at": prior["recorded_at"]}]
             all_calls = [c for attempt in past for c in attempt["calls"]] + calls
             reported_models = list(dict.fromkeys(c["model"] for c in all_calls if c.get("model")))
-            records[key] = {
+            result = {
                 **{k: row[k] for k in ("id", "parent_id", "split", "candidate", "is_error", "error_types")},
                 "cohort": cohort, "dataset": row.get("dataset", "financebench"), "method": method,
                 "audit": audit, "status": audit["status"], "prior_attempts": past,
@@ -119,7 +149,14 @@ def run_cohort(root, split, cohort, methods, limit, resume, judge):
                 "elapsed_s": elapsed + sum(a["attempt_elapsed_s"] for a in past),
                 "recorded_at": datetime.now(timezone.utc).isoformat(),
             }
-            replace_results(output, records.values())
+            if not has_journal and snapshot:
+                # Seed the ledger with this repository's pre-journal results
+                # before their first retry or replacement.
+                replace_results(journal, snapshot)
+            append_jsonl(journal, result)
+            has_journal = True
+            active[key] = result
+            replace_results(output, active.values())
             print(f"{split} {cohort} {row['id']} {method} {audit['status']}", flush=True)
             consecutive_errors = consecutive_errors + 1 if audit["status"] == "api_error" else 0
             if consecutive_errors >= 3:

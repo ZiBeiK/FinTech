@@ -104,6 +104,10 @@ def test_scoped_export_waits_only_for_selected_candidates(tmp_path, items, monke
     monkeypatch.setattr(review, "review_items", lambda: items)
     path = tmp_path / "queue.csv"
     args = ["check", "--sheet", str(path)]
+    assert review.main(["make", "--sheet", str(path), "--suite", "natural_test"]) == 0
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        blank, = csv.DictReader(handle)
+    assert blank["id"] == "case" and not blank["reviewer"] and not blank["verdict"]
     accepted = {"verdict": "accept", "reviewer": "Test fixture"}
     save(path, [{**items["case"], **accepted}, synthetic, dev])
     labels = tmp_path / "natural.jsonl"
