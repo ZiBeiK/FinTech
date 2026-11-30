@@ -1,0 +1,4 @@
+method,planned,evaluated,correct,numerical_accuracy,refusal_rate,technical_failures,tool_attempted,tool_executed,tool_success_rate,tool_execution_coverage
+C0_context,68,68,31,0.45588235294117646,0.3235294117647059,0,,,,
+C1_cot,68,68,44,0.6470588235294118,0.16176470588235295,0,,,,
+C2_tool,68,68,48,0.7058823529411765,0.10294117647058823,0,61,61,1.0,0.8970588235294118
