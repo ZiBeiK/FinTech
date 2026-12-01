@@ -651,6 +651,32 @@ python -m experiments.exp_d --split test
 - `figures/D1_detection_f1.png`、`D2_error_type_heatmap.png`。
 - 报告同模型自我审核的相关性偏差和合成测试的局限，不能把风险分数称为真实错误概率。
 
+### D 的实验结果与交接
+
+第 7 节约定的交付文件包括 [D0 逐题结果](results/D/D0_general.jsonl)、[D2 逐题结果](results/D/D2_multi.jsonl)和[汇总表](results/D/summary.csv)。两份 JSONL 各有 130 条测试记录，`predicted_error` 是审核输出，`reference_is_error` 是计分标签；`raw_results_file` 指向保留完整 Audit 和 calls 的文件。正式分析默认采用[受托复核标签](results/D/reviewed_labels.jsonl)。[成员 D 实验报告](results/D/D_实验总结.md)列有逐项验收状态和真人核验进度。
+
+成员 E 在项目根目录可直接使用下列接口。真实 B2 或 C2 生成的 Answer 均可传入。
+
+```python
+from common.io_utils import public_sample
+from modules.audit import detect_hallucination
+
+audit = detect_hallucination(public_sample(sample), answer)
+```
+
+先检查 `audit["status"]`。成功时读取 `insufficient_evidence`、`checks` 和原答案的 `abstain`，按第 12 节选路。只有至少一个维度适用、所有适用维度均为 `pass`、证据充分且原答案有实质作答时才直接放行。技术失败走错误分支；D 的 `calls` 仅含本阶段调用。离线联调使用[五类路由样例](results/D/mock_audits.jsonl)和 `python -m pytest -q tests/test_d_handoff.py`。配置团队 API 后，`python -m scripts.smoke_d_handoff` 可在两个开发题上验证 B→D、D→B 和 C→D。[实际接口记录](results/D/dev/handoff_smoke.jsonl)
+
+在项目根目录运行以下命令可核对数据、复用已保存的预测并重新生成图表。新环境首次运行审核需要在 `.env` 中设置 `DEEPSEEK_API_KEY`。
+
+```bash
+python -m scripts.build_audit_data --check
+python -m experiments.exp_d --split dev --limit 10
+python -m experiments.exp_d --split test
+python -m experiments.analyze_d --split test
+```
+
+每次新增审核尝试立即写入对应的 `<cohort>.attempts.jsonl`。续跑按候选 ID、审核方法和配置哈希恢复。同目录的 `<cohort>.jsonl` 保留当前配置的最新结果，供分析和汇总使用。
+
 ## 12. 成员 E：错误类型感知路由与系统集成
 
 **目标：** 在相同初始答案下，比较直接输出、统一纠错和按需纠错的正确性、覆盖率、推理成本。

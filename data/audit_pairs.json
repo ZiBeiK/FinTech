@@ -1,0 +1,924 @@
+{
+  "attribution": "FinanceBench, Patronus AI / Islam et al., CC BY-NC 4.0. Synthetic pairs adapted for this course project.",
+  "excluded_test": {
+    "financebench_id_00283": "Approximately 10% of $700 million is $70 million; the benchmark answer of 77.78 million is not supported.",
+    "financebench_id_04784": "The question requests a percent change in margin but the gold approximates a percentage-point difference."
+  },
+  "pairs": {
+    "financebench_id_00299": {
+      "error_type": "entity",
+      "template": "In Q1 2021, {slot} had the lowest net revenue at negative $473 million.",
+      "supported": "Corporate",
+      "replacement": "Commercial Banking",
+      "evidence_basis": "The segment table shows Corporate at (473) million and the four other segments above zero.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total net revenue $ 12,517 $ 13,287 (6) % $ 14,605 $ 10,003 46 % $ 2,393 $ 2,165"
+        },
+        {
+          "id": "e0",
+          "text": "Asset & Wealth Management Corporate Total"
+        },
+        {
+          "id": "e0",
+          "text": "Total net revenue $ 4,077 $ 3,389 20 % $ (473) $ 166"
+        }
+      ]
+    },
+    "financebench_id_00302": {
+      "error_type": "temporal",
+      "template": "Yes. Pfizer’s PP&E grew from $13,745 million to $14,882 million between {slot}.",
+      "supported": "FY2020 and FY2021",
+      "replacement": "FY2019 and FY2020",
+      "evidence_basis": "The 2021 and 2020 balance sheet columns show 14,882 and 13,745 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "(MILLIONS, EXCEPT PER COMMON SHARE DATA) 2021 2020"
+        },
+        {
+          "id": "e0",
+          "text": "Property, plant and equipment 14,882 13,745"
+        }
+      ]
+    },
+    "financebench_id_00222": {
+      "error_type": "numerical",
+      "template": "Yes. AMD’s FY2022 quick ratio was approximately {slot}, so its quick assets covered current liabilities.",
+      "supported": "1.57",
+      "replacement": "1.37",
+      "evidence_basis": "(4,835 + 1,020 + 4,126 + 2) / 6,369 = 1.5674, above one.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Cash and cash equivalents $ 4,835 $ 2,535 Short-term investments 1,020 1,073 Accounts receivable, net 4,126 2,706"
+        },
+        {
+          "id": "e0",
+          "text": "Receivables from related parties 2 2"
+        },
+        {
+          "id": "e0",
+          "text": "Total current liabilities 6,369 4,240"
+        }
+      ]
+    },
+    "financebench_id_00394": {
+      "error_type": "unit",
+      "template": "Corporate & Investment Bank had the highest Q2 2022 segment net income at $3,725 {slot}.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "JPM reports in millions. CIB earned 3,725 versus 3,100, 994, 1,004 and (174) in the other segments.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Consumer & Community Banking Corporate & Investment Bank Commercial Banking (in millions, except ratios)"
+        },
+        {
+          "id": "e0",
+          "text": "Net income/(loss) 3,100 5,645 (a) (45) 3,725 5,020 (a) (26) 994 1,422"
+        },
+        {
+          "id": "e0",
+          "text": "Net income/(loss) 1,004 1,156 (a) (13) (174) (1,295)"
+        }
+      ]
+    },
+    "financebench_id_00460": {
+      "error_type": "evidence",
+      "template": "Yes. Best Buy ended Q2 FY2024 with 969 domestic stores versus 982 a year earlier. {slot}",
+      "supported": "The count includes outlet centers and Yardbird locations.",
+      "replacement": "The company attributed the decline to higher lease renewal costs.",
+      "evidence_basis": "The store table includes both categories. The excerpt gives counts, but does not link closings to lease renewal costs.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Outlet Centers 20 1 (1) 20 16 2 - 18"
+        },
+        {
+          "id": "e0",
+          "text": "Yardbird 18 4 - 22 9 4 - 13 Total 966 5 (2) 969 977 7 (2) 982"
+        }
+      ]
+    },
+    "financebench_id_01319": {
+      "error_type": "evidence",
+      "template": "The requested FY2022 amount is zero. {slot}",
+      "supported": "AES itemized asset impairments without a separate restructuring line.",
+      "replacement": "AES included all restructuring charges in asset impairment expense.",
+      "evidence_basis": "No restructuring line appears in the statement. The question instructs answering zero in this case. No accounting reclassification is disclosed.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Loss on disposal and sale of business interests (9) (1,683) (95) Goodwill impairment expense (777) Asset impairment expense (763) (1,575) (864)"
+        }
+      ]
+    },
+    "financebench_id_02608": {
+      "error_type": "entity",
+      "template": "The FY2015–FY2017 average net profit margin for {slot} was 2.8%.",
+      "supported": "Best Buy",
+      "replacement": "Costco",
+      "evidence_basis": "Average of 1,233/40,339, 897/39,528 and 1,228/39,403, expressed as a percentage and rounded to one decimal.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Revenue $ 39,403 $ 39,528 $ 40,339"
+        },
+        {
+          "id": "e0",
+          "text": "NetearningsattributabletoBestBuyCo.,Inc.shareholders $ 1,228 $ 897 $ 1,233"
+        }
+      ]
+    },
+    "financebench_id_02981": {
+      "error_type": "temporal",
+      "template": "Corning’s unadjusted operating margin averaged 10.3% over {slot}.",
+      "supported": "FY2019–FY2021",
+      "replacement": "FY2018–FY2020",
+      "evidence_basis": "Average of 2,112/14,082, 509/11,303 and 1,306/11,503 for FY2021, FY2020 and FY2019.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "2021 2020 2019 Netsales $ 14,082 $ 11,303 $ 11,503"
+        },
+        {
+          "id": "e0",
+          "text": "Operatingincome 2,112 509 1,306"
+        }
+      ]
+    },
+    "financebench_id_02987": {
+      "error_type": "entity",
+      "template": "{slot} had a FY2019 fixed asset turnover ratio of 24.26.",
+      "supported": "Activision Blizzard",
+      "replacement": "Electronic Arts",
+      "evidence_basis": "FY2019 revenues of 6,489 divided by average PP&E of (253 + 282)/2.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Property and equipment, net 253 282"
+        },
+        {
+          "id": "e1",
+          "text": "Total net revenues 6,489 7,500 7,017"
+        }
+      ]
+    },
+    "financebench_id_03029": {
+      "error_type": "temporal",
+      "template": "3M spent $1,577 million on capital expenditures in {slot}.",
+      "supported": "FY2018",
+      "replacement": "FY2017",
+      "evidence_basis": "The FY2018, FY2017 and FY2016 PP&E purchases were 1,577, 1,373 and 1,420 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Purchases of property, plant and equipment (PP&E) (1,577) (1,373) (1,420)"
+        }
+      ]
+    },
+    "financebench_id_03031": {
+      "error_type": "numerical",
+      "template": "Lockheed Martin ended FY2021 with net working capital of {slot} million.",
+      "supported": "$5,818",
+      "replacement": "$5,445",
+      "evidence_basis": "19,815 minus 13,997 = 5,818 million. The prior-year balances differ.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total current assets 19,815 19,378"
+        },
+        {
+          "id": "e0",
+          "text": "Total current liabilities 13,997 13,933"
+        }
+      ]
+    },
+    "financebench_id_03069": {
+      "error_type": "unit",
+      "template": "AMD’s FY2015 D&A margin was approximately 4.2 {slot}.",
+      "supported": "percent",
+      "replacement": "basis points",
+      "evidence_basis": "167/3,991 = 4.18 percent, or about 418 basis points.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net revenue $ 3,991 $ 5,506 $ 5,299"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization 167 203 236"
+        }
+      ]
+    },
+    "financebench_id_03282": {
+      "error_type": "temporal",
+      "template": "At the end of {slot}, Netflix had approximately $5,466 million in current liabilities.",
+      "supported": "FY2017",
+      "replacement": "FY2016",
+      "evidence_basis": "The balance sheet in thousands shows 5,466,312 for FY2017 and 4,586,657 for FY2016.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total current liabilities 5,466,312 4,586,657"
+        }
+      ]
+    },
+    "financebench_id_03471": {
+      "error_type": "entity",
+      "template": "The FY2020 working capital ratio for {slot} was 0.68.",
+      "supported": "General Mills",
+      "replacement": "Kellogg",
+      "evidence_basis": "5,121.3/7,491.5 = 0.6836, using General Mills current assets and liabilities.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total current assets 5,121.3 4,186.5"
+        },
+        {
+          "id": "e0",
+          "text": "Total current liabilities 7,491.5 7,087.1"
+        }
+      ]
+    },
+    "financebench_id_03473": {
+      "error_type": "numerical",
+      "template": "Coca-Cola’s return on assets was {slot} in FY2017, rounded to two decimal places.",
+      "supported": "0.01",
+      "replacement": "0.07",
+      "evidence_basis": "Consolidated net income of 1,283 divided by (87,896 + 87,270)/2 rounds to 0.01. Using shareholder income gives the same rounded result.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "CONSOLIDATED NET INCOME 1,283 6,550 7,366"
+        },
+        {
+          "id": "e1",
+          "text": "TOTAL ASSETS $ 87,896 $ 87,270"
+        }
+      ]
+    },
+    "financebench_id_03531": {
+      "error_type": "temporal",
+      "template": "Nike reported total current assets of $16,525 million at the end of {slot}.",
+      "supported": "FY2019",
+      "replacement": "FY2018",
+      "evidence_basis": "The FY2019 balance is 16,525 million versus 15,134 million in FY2018.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total current assets 16,525 15,134"
+        }
+      ]
+    },
+    "financebench_id_03620": {
+      "error_type": "numerical",
+      "template": "PepsiCo’s FY2022 unadjusted EBITDA less capital spending was {slot} million.",
+      "supported": "$9,068",
+      "replacement": "$8,780",
+      "evidence_basis": "Operating profit of 11,512 plus D&A of 2,763 less capital spending of 5,207 gives 9,068 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Operating Profit 11,512 11,162 10,080"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization 2,763 2,710 2,548"
+        },
+        {
+          "id": "e1",
+          "text": "Capital spending (5,207) (4,625) (4,240)"
+        }
+      ]
+    },
+    "financebench_id_03718": {
+      "error_type": "numerical",
+      "template": "Lockheed Martin’s revenue CAGR from FY2020 through FY2022 was {slot}.",
+      "supported": "0.4%",
+      "replacement": "0.9%",
+      "evidence_basis": "The square root of (65,984/65,398) minus one is 0.447%, which rounds to 0.4%.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total net sales 65,984 67,044 65,398"
+        }
+      ]
+    },
+    "financebench_id_03838": {
+      "error_type": "temporal",
+      "template": "Block’s total revenue grew 101.5% from {slot}.",
+      "supported": "FY2019 to FY2020",
+      "replacement": "FY2018 to FY2019",
+      "evidence_basis": "9,497,578/4,713,500 - 1 = 101.497%. FY2019 versus FY2018 instead compares 4,713,500 with 3,298,177.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Totalnetrevenue 9,497,578 4,713,500 3,298,177"
+        }
+      ]
+    },
+    "financebench_id_03849": {
+      "error_type": "entity",
+      "template": "From FY2018 to FY2020, {slot} spent an average of 7.9% of revenue on capex.",
+      "supported": "MGM Resorts",
+      "replacement": "Wynn Resorts",
+      "evidence_basis": "Average of 270,579/5,162,082, 739,006/12,899,672 and 1,486,843/11,763,096.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "5,162,082 12,899,672 11,763,096"
+        },
+        {
+          "id": "e1",
+          "text": "Capitalexpenditures,netofconstructionpayable (270,579) (739,006) (1,486,843)"
+        }
+      ]
+    },
+    "financebench_id_03856": {
+      "error_type": "evidence",
+      "template": "Adobe’s FY2017 operating cash flow ratio was 0.83. {slot}",
+      "supported": "Operating cash flow was below year-end current liabilities.",
+      "replacement": "Management kept the ratio below one to fund acquisitions.",
+      "evidence_basis": "2,912,853/3,527,457 = 0.8258. The filings give these balances but do not attribute them to a management policy.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total current liabilities 3,527,457 2,811,635"
+        },
+        {
+          "id": "e1",
+          "text": "Net cash provided by operating activities 2,912,853 2,199,728"
+        }
+      ]
+    },
+    "financebench_id_03882": {
+      "error_type": "unit",
+      "template": "At FY2020 year-end, Amcor’s net trade receivables were about $1,616 {slot}.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "The balance sheet is in millions. Net receivables of 1,615.9 round to 1,616.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Consolidated Balance Sheet (in millions)"
+        },
+        {
+          "id": "e0",
+          "text": "Trade receivables, net 1,615.9 1,864.3"
+        }
+      ]
+    },
+    "financebench_id_04080": {
+      "error_type": "temporal",
+      "template": "Nike’s inventory turnover was 3.46 times in {slot}.",
+      "supported": "FY2021",
+      "replacement": "FY2020",
+      "evidence_basis": "FY2021 cost of sales of 24,576 divided by average inventories of (6,854 + 7,367)/2.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Cost of sales 24,576 21,162 21,643"
+        },
+        {
+          "id": "e1",
+          "text": "Inventories 6,854 7,367"
+        }
+      ]
+    },
+    "financebench_id_04103": {
+      "error_type": "numerical",
+      "template": "General Mills’ FY2019 cash conversion cycle was {slot} days.",
+      "supported": "−3.70",
+      "replacement": "−2.70",
+      "evidence_basis": "365 × [(1,559.3+1,642.2)/2/11,108.4 + (1,679.7+1,684.2)/2/16,865.2 − (2,854.1+2,746.2)/2/(11,108.4+1,559.3−1,642.2)] = −3.7006 days.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net sales $ 16,865.2 $ 15,740.4 $ 15,619.8 Cost of sales 11,108.4"
+        },
+        {
+          "id": "e1",
+          "text": "Receivables 1,679.7 1,684.2 Inventories 1,559.3 1,642.2"
+        },
+        {
+          "id": "e1",
+          "text": "Accounts payable $ 2,854.1 $ 2,746.2"
+        }
+      ]
+    },
+    "financebench_id_04171": {
+      "error_type": "unit",
+      "template": "MGM Resorts closed FY2018 with approximately $303 {slot} of accounts payable.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "The table is in thousands. 302,578 thousand dollars is 302.578 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "(Inthousands,exceptsharedata)"
+        },
+        {
+          "id": "e0",
+          "text": "Accounts payable $ 302,578 $ 255,028"
+        }
+      ]
+    },
+    "financebench_id_04209": {
+      "error_type": "temporal",
+      "template": "Costco’s total assets at {slot} year-end were $59,268 million.",
+      "supported": "FY2021",
+      "replacement": "FY2020",
+      "evidence_basis": "FY2021 and FY2020 total assets were 59,268 and 55,556 million respectively.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "TOTAL ASSETS $ 59,268 $ 55,556"
+        }
+      ]
+    },
+    "financebench_id_04254": {
+      "error_type": "entity",
+      "template": "{slot} had FY2021 unadjusted EBITDA of $1,832 million.",
+      "supported": "American Water Works",
+      "replacement": "Essential Utilities",
+      "evidence_basis": "The American Water Works income and cash flow statements show operating income of 1,196 and D&A of 636 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Operating income 1,196 1,248 1,214"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization 636 604 582"
+        }
+      ]
+    },
+    "financebench_id_04302": {
+      "error_type": "evidence",
+      "template": "Nike’s cost of sales averaged 55.1% of revenue in FY2016–FY2018. {slot}",
+      "supported": "Cost of sales exceeded half of revenue in each year.",
+      "replacement": "Higher cotton prices kept costs above half of revenue.",
+      "evidence_basis": "The mean of 20,441/36,397, 19,038/34,350 and 17,405/32,376 is 55.1%. Each exceeds 50%. The statement provides no cotton-price explanation.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Revenues $ 36,397 $ 34,350 $ 32,376 Cost of sales 20,441 19,038 17,405"
+        }
+      ]
+    },
+    "financebench_id_04412": {
+      "error_type": "entity",
+      "template": "In FY2020, {slot} generated $1.33 in sales per dollar of average total assets.",
+      "supported": "Lockheed Martin",
+      "replacement": "Northrop Grumman",
+      "evidence_basis": "Lockheed Martin sales of 65,398 divided by (50,710 + 47,528)/2 round to 1.33.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total net sales 65,398 59,812 53,762"
+        },
+        {
+          "id": "e1",
+          "text": "Total assets $ 50,710 $ 47,528"
+        }
+      ]
+    },
+    "financebench_id_04417": {
+      "error_type": "temporal",
+      "template": "Best Buy held $5,409 million in inventories at the end of {slot}.",
+      "supported": "FY2019",
+      "replacement": "FY2018",
+      "evidence_basis": "The balance sheet shows inventories of 5,409 versus 5,209 in the previous year.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Merchandiseinventories 5,409 5,209"
+        }
+      ]
+    },
+    "financebench_id_04458": {
+      "error_type": "unit",
+      "template": "Netflix’s FY2015 unadjusted EBITDA margin was 5.4 {slot}.",
+      "supported": "percent",
+      "replacement": "basis points",
+      "evidence_basis": "(305,826 + 62,283)/6,779,511 = 5.43%, equivalent to about 543 basis points.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Revenues $ 6,779,511 $ 5,504,656"
+        },
+        {
+          "id": "e0",
+          "text": "Operating income 305,826 402,648"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization of property, equipment and intangibles 62,283"
+        }
+      ]
+    },
+    "financebench_id_04481": {
+      "error_type": "numerical",
+      "template": "PepsiCo’s FY2022 unadjusted EBITDA margin came to {slot}.",
+      "supported": "16.5%",
+      "replacement": "13.3%",
+      "evidence_basis": "(11,512 + 2,763)/86,392 = 16.52%. Operating profit alone gives 13.3%.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net Revenue $ 86,392 $ 79,474"
+        },
+        {
+          "id": "e0",
+          "text": "Operating Profit 11,512 11,162"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization 2,763 2,710"
+        }
+      ]
+    },
+    "financebench_id_04660": {
+      "error_type": "entity",
+      "template": "At FY2016 year-end, {slot} had a working capital ratio of 1.73.",
+      "supported": "Square",
+      "replacement": "PayPal",
+      "evidence_basis": "Square, subsequently Block, reports current assets of 1,001,425 and current liabilities of 577,464.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Totalcurrentassets 1,001,425 705,563"
+        },
+        {
+          "id": "e0",
+          "text": "Totalcurrentliabilities 577,464 334,202"
+        }
+      ]
+    },
+    "financebench_id_04672": {
+      "error_type": "unit",
+      "template": "3M’s net PP&E at the end of FY2018 was about $8.7 {slot}.",
+      "supported": "billion",
+      "replacement": "million",
+      "evidence_basis": "Net PP&E is reported at 8,738 million, or 8.738 billion, consistent with the benchmark approximation.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Property, plant and equipment net 8,738 8,866"
+        }
+      ]
+    },
+    "financebench_id_04700": {
+      "error_type": "unit",
+      "template": "Microsoft’s FY2016 cost of goods sold was $32,780 {slot}.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "The income statement is in millions. Product plus service cost of revenue totals 32,780.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "(In millions, except per share amounts)"
+        },
+        {
+          "id": "e0",
+          "text": "Total cost of revenue 32,780 33,038 27,078"
+        }
+      ]
+    },
+    "financebench_id_04735": {
+      "error_type": "numerical",
+      "template": "Adobe’s FY2015 operating cash flow ratio was {slot}.",
+      "supported": "0.66",
+      "replacement": "0.52",
+      "evidence_basis": "FY2015 operating cash flow of 1,469,502 divided by current liabilities of 2,213,556 gives 0.664.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "2,213,556 2,494,435"
+        },
+        {
+          "id": "e1",
+          "text": "1,469,502 1,287,482 1,151,686"
+        }
+      ]
+    },
+    "financebench_id_04854": {
+      "error_type": "unit",
+      "template": "General Mills generated approximately $3,215 {slot} in FY2020 free cash flow.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "The cash flow statement in millions shows 3,676.2 less 460.8, or 3,215.4 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "3,676.2 2,807.0 2,841.0"
+        },
+        {
+          "id": "e0",
+          "text": "Purchases of land, buildings, and equipment (460.8) (537.6)"
+        }
+      ]
+    },
+    "financebench_id_04980": {
+      "error_type": "unit",
+      "template": "PepsiCo’s capital spending was about $4.6 {slot} in FY2021.",
+      "supported": "billion",
+      "replacement": "million",
+      "evidence_basis": "4,625 million converts to 4.625 billion, or about 4.6 billion.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Capital spending (4,625) (4,240) (4,232)"
+        }
+      ]
+    },
+    "financebench_id_05718": {
+      "error_type": "evidence",
+      "template": "American Water Works paid about $0.4 billion in FY2020 cash dividends. {slot}",
+      "supported": "The payout was higher than in either of the two preceding years.",
+      "replacement": "The higher payout reflected a special dividend to common shareholders.",
+      "evidence_basis": "The dividend outflows in millions were 389, 353 and 319. The cash flow statement does not identify a special dividend.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Dividends paid (389) (353) (319)"
+        }
+      ]
+    },
+    "financebench_id_05915": {
+      "error_type": "entity",
+      "template": "The FY2018 fixed asset turnover ratio for {slot} was 17.98.",
+      "supported": "CVS Health",
+      "replacement": "Walgreens Boots Alliance",
+      "evidence_basis": "CVS revenues of 194,579 divided by (11,349 + 10,292)/2 give 17.98.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Totalrevenues 194,579 184,786"
+        },
+        {
+          "id": "e1",
+          "text": "Propertyandequipment,net 11,349 10,292"
+        }
+      ]
+    },
+    "financebench_id_06247": {
+      "error_type": "numerical",
+      "template": "Walmart’s FY2018 days payable outstanding was {slot} days.",
+      "supported": "42.69",
+      "replacement": "45.12",
+      "evidence_basis": "365 × (46,092 + 41,433)/2 / (373,396 + 43,783 − 43,046) gives 42.69.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Cost of sales 373,396 361,256"
+        },
+        {
+          "id": "e1",
+          "text": "Accounts payable 46,092 41,433"
+        },
+        {
+          "id": "e1",
+          "text": "Inventories 43,783 43,046"
+        }
+      ]
+    },
+    "financebench_id_06272": {
+      "error_type": "evidence",
+      "template": "Coca-Cola’s FY2022 dividend payout ratio was 0.80. {slot}",
+      "supported": "Cash dividends increased from the previous year.",
+      "replacement": "The board maintained a contractual minimum payout ratio.",
+      "evidence_basis": "7,616/9,542 = 0.798, and the previous payout was 7,252 million. The financial statements provide no contractual minimum.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net Income Attributable to Shareowners of The Coca-Cola Company $ 9,542 $ 9,771"
+        },
+        {
+          "id": "e1",
+          "text": "Dividends (7,616) (7,252) (7,047)"
+        }
+      ]
+    },
+    "financebench_id_06655": {
+      "error_type": "evidence",
+      "template": "Amazon’s FY2017 DPO was 93.86 days. {slot}",
+      "supported": "The calculation uses average payables across the two year-ends.",
+      "replacement": "Amazon had formally extended its standard supplier payment terms.",
+      "evidence_basis": "365 × (25,309 + 34,616)/2 / (111,934 + 16,047 − 11,461) = 93.86. No payment-term change is disclosed.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Cost of sales 71,651 88,265 111,934"
+        },
+        {
+          "id": "e1",
+          "text": "Accounts payable $ 25,309 $ 34,616"
+        },
+        {
+          "id": "e1",
+          "text": "Inventories 11,461 16,047"
+        }
+      ]
+    },
+    "financebench_id_06741": {
+      "error_type": "entity",
+      "template": "The FY2018–FY2020 average unadjusted EBITDA margin for {slot} was 6.2%.",
+      "supported": "Walmart",
+      "replacement": "Target",
+      "evidence_basis": "Average yearly (operating income + D&A)/revenue using 20,568/21,957/20,437; 10,987/10,678/10,529; and 523,964/514,405/500,343.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total revenues 523,964 514,405 500,343"
+        },
+        {
+          "id": "e0",
+          "text": "Operating income 20,568 21,957 20,437"
+        },
+        {
+          "id": "e1",
+          "text": "Depreciation and amortization 10,987 10,678 10,529"
+        }
+      ]
+    },
+    "financebench_id_07507": {
+      "error_type": "temporal",
+      "template": "Adobe’s operating income increased by 65.4% from {slot}.",
+      "supported": "FY2015 to FY2016",
+      "replacement": "FY2014 to FY2015",
+      "evidence_basis": "1,493,602/903,095 − 1 = 65.39%. FY2014 operating income was 412,685.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Operating income 1,493,602 903,095 412,685"
+        }
+      ]
+    },
+    "financebench_id_07661": {
+      "error_type": "unit",
+      "template": "Square generated approximately $382 {slot} in operating cash flow in FY2020.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "381,603 thousand dollars converts to 381.603 million, approximately 382 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Netcashprovidedbyoperatingactivities 381,603 465,699 295,080"
+        }
+      ]
+    },
+    "financebench_id_07966": {
+      "error_type": "evidence",
+      "template": "Activision Blizzard’s capex averaged 1.9% of revenue in FY2017–FY2019. {slot}",
+      "supported": "Capital spending was lower in FY2019 than in FY2017.",
+      "replacement": "A shift to outsourced infrastructure reduced capital spending.",
+      "evidence_basis": "Average of 116/6,489, 131/7,500 and 155/7,017 is 1.9%. The cash flow statement shows the decline but supplies no outsourcing attribution.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Total net revenues 6,489 7,500 7,017"
+        },
+        {
+          "id": "e1",
+          "text": "Capital expenditures (116) (131) (155)"
+        }
+      ]
+    },
+    "financebench_id_08135": {
+      "error_type": "evidence",
+      "template": "Amazon’s net sales grew 30.8% from FY2016 to FY2017. {slot}",
+      "supported": "Both product and service sales increased over the period.",
+      "replacement": "A rise in Prime membership fees drove most of the increase.",
+      "evidence_basis": "177,866/135,987 − 1 = 30.80%. Both revenue components increased. Prime fees are not identified as the main driver.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net product sales $ 79,268 $ 94,665 $ 118,573"
+        },
+        {
+          "id": "e0",
+          "text": "Net service sales 27,738 41,322 59,293 Total net sales 107,006 135,987 177,866"
+        }
+      ]
+    },
+    "financebench_id_08286": {
+      "error_type": "temporal",
+      "template": "Amazon recorded net income attributable to shareholders of $11,588 million in {slot}.",
+      "supported": "FY2019",
+      "replacement": "FY2018",
+      "evidence_basis": "The chronological columns report FY2017 3,033, FY2018 10,073 and FY2019 11,588 million.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net income $ 3,033 $ 10,073 $ 11,588"
+        }
+      ]
+    },
+    "financebench_id_09724": {
+      "error_type": "evidence",
+      "template": "Coca-Cola’s FY2021 cost of goods sold was 39.7% of net operating revenue. {slot}",
+      "supported": "The cost share was slightly lower than in FY2020.",
+      "replacement": "A new packaging contract accounted for the lower cost share.",
+      "evidence_basis": "15,357/38,655 = 39.73%, compared with 13,433/33,014 = 40.69%. No packaging contract is described.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net Operating Revenues $ 38,655 $ 33,014 $ 37,266 Cost of goods sold 15,357 13,433 14,619"
+        }
+      ]
+    },
+    "financebench_id_10130": {
+      "error_type": "numerical",
+      "template": "Corning’s FY2020 days payable outstanding was {slot} days.",
+      "supported": "63.86",
+      "replacement": "64.83",
+      "evidence_basis": "365 × (1,174 + 1,587)/2 / (7,772 + 2,438 − 2,320) gives 63.86. Omitting the inventory change gives about 64.83.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Costofsales 7,772 7,468 6,829"
+        },
+        {
+          "id": "e1",
+          "text": "Accountspayable 1,174 1,587"
+        },
+        {
+          "id": "e1",
+          "text": "Inventories,net(Note6) 2,438 2,320"
+        }
+      ]
+    },
+    "financebench_id_10136": {
+      "error_type": "entity",
+      "template": "{slot} retained 0.54 of net earnings attributable to its shareholders in FY2022.",
+      "supported": "General Mills",
+      "replacement": "Kraft Heinz",
+      "evidence_basis": "1 − (1,244.5/2,707.3) = 0.5403, using General Mills dividends and attributable earnings.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Net earnings attributable to General Mills $ 2,707.3 $ 2,339.8"
+        },
+        {
+          "id": "e1",
+          "text": "Dividends paid (1,244.5) (1,246.4)"
+        }
+      ]
+    },
+    "financebench_id_10285": {
+      "error_type": "unit",
+      "template": "Boeing’s net property, plant and equipment at FY2018 year-end totaled $12,645 {slot}.",
+      "supported": "million",
+      "replacement": "thousand",
+      "evidence_basis": "The balance sheet in millions reports net PP&E of 12,645.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "(Dollarsinmillions,exceptpersharedata)"
+        },
+        {
+          "id": "e0",
+          "text": "Property, plant and equipment, net 12,645 12,672"
+        }
+      ]
+    },
+    "financebench_id_10420": {
+      "error_type": "evidence",
+      "template": "Using the loss attributable to AES, its FY2022 ROA was −0.02. {slot}",
+      "supported": "Average assets use the opening and closing balance sheet totals.",
+      "replacement": "Management said the asset base had reached its optimal level.",
+      "evidence_basis": "The loss attributable to AES is 546 million. −546/((38,363 + 32,963)/2) rounds to −0.02. No management assessment of optimal assets appears.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "TOTAL ASSETS $ 38,363 $ 32,963"
+        },
+        {
+          "id": "e1",
+          "text": "NET INCOME (LOSS) ATTRIBUTABLE TO THE AES CORPORATION $ (546) $ (409) $ 46"
+        }
+      ]
+    },
+    "financebench_id_10499": {
+      "error_type": "numerical",
+      "template": "Kraft Heinz turned over its inventory {slot} times in FY2019.",
+      "supported": "6.25",
+      "replacement": "6.19",
+      "evidence_basis": "16,830 / ((2,721 + 2,667)/2) = 6.2472. Using only FY2019 ending inventory would give 6.19.",
+      "excerpts": [
+        {
+          "id": "e0",
+          "text": "Cost of products sold 16,830 17,347"
+        },
+        {
+          "id": "e1",
+          "text": "Inventories 2,721 2,667"
+        }
+      ]
+    }
+  }
+}
