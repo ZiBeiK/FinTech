@@ -1,6 +1,5 @@
 # FinTrust | 金融大模型可信推理框架
 
-> 金融科技课程 PJ · 五人并行实验手册 · 7 天免训练版本
 >
 > Financial-Aware, Training-Free, Risk-Adaptive Financial QA
 
